@@ -94,8 +94,8 @@ void setup() {
   Serial.println("setup(): ready");
 }
 ````
-#The loop
-In short, this is what the program should continiously do. These functions will be explained in more detail later.
+# The loop
+In short, this is what the program should continuously do. These functions will be explained in more detail later. In short, for every Tile, the system will always check if the buttons are pressed and if they are 'ready to be pressed' (`checkCooldown(id)`). With more processing heavy functions, it only checks or every 2 steps otherwise the system becomes to slow and the buttons will not detect presses anymore.
 
 ```
 
@@ -113,7 +113,134 @@ void loop() {
     }
 } //end of loop
 ````
+# If a button is pressed! 
+When a button is pressed, the system checks if the `cooldown` is over (if the button is not blocked anymore). Then it will check what team the tile belonged to before, will change its color accordingly, and will update the score of red & blue. When the button of the 'real-size' tile is pressed by someone in a wheelchair, the tile will be ''frozen''. (blocked for longer and with a different colour).
+
+```
+void handleEvent(AceButton* button, uint8_t eventType, uint8_t buttonState) { 
+
+  uint8_t id = button->getId(); //which button is pressed?
+
+  if (eventType == AceButton::kEventPressed) { //if button PRESSED
+
+    if (INFOS[id].timeAfterClick == INFOS[id].cooldown) { //if button not blocked
+      INFOS[id].timeAfterClick = 0; //reset cooldown timer
 
 
+      //what happens when?
+      switch (INFOS[id].tileTeam) {
+        case 1: //red team
+          INFOS[id].tileTeam = 2; //goes from red to blue
+          blueScore++;
+          redScore--;
+          INFOS[id].cooldown = generalCooldown; //reset cooldown again
+          break;
+        case 2: //blue
+          INFOS[id].tileTeam = 1; //goes from blue to red
+          blueScore--;
+          redScore++;
+          INFOS[id].cooldown = generalCooldown;
+          break;
+        case 0: //neutral
+          INFOS[id].tileTeam = 2; //goes from neutral/off to blue.. 
+          INFOS[id].cooldown = 1; //...but allows for clicking again straight away to make it red again
+          blueScore++;
+          communicateScore();
+          break;
+      } //switches
+      communicateScore();
+      
+      if (id == RestartId) { //restart when restart button is pressed
+        restartGame(); 
+      }
+      else if(id==RingId){  //when the button of the real-size tile is pressed
+        //here the code from the BT code will be placed which checks if the person is 
+        //..in a wheelchair or not by scanning if it sees the BT beacon when pressed.
+
+      }
+      
+    } 
+  }
+}
+````
+# other functions, explained briefly:
+This is the function for blocking/unblocking the buttons
+````
+void checkCooldown(int id) { //handles cooldown system
+  if (INFOS[id].timeAfterClick < INFOS[id].cooldown) {
+    INFOS[id].timeAfterClick++;
+    
+    //the brightness of the leds is a function of how long the buttons have been blocked
+    INFOS[id].lightI = calculateBrightness(INFOS[id].timeAfterClick, INFOS[id].cooldown, INFOS[id].wheelyPower);
+
+    //if ready
+    if (INFOS[id].timeAfterClick == INFOS[id].cooldown) { //when the timer runs out> unblock the button
+      Serial.println("READY button:");
+      INFOS[id].lightI = 255; //...and make the leds brightly lit again.
+      if (id == RingId) {
+        INFOS[RingId].wheelyPower = false;
+        INFOS[RingId].cooldown = INFOS[RingId].timeAfterClick = generalCooldown; //reset 'frozen tile' also.
+      }
+    }
+  }
+}
+````
+There is also a colour for updating the simple chainable leds:
+```
+void displayLight(int id, int team, float lightI, boolean WP) {  //WP stands for wheely power
+  switch (team) { //for all model LED's
+    case 1: //red team
+      //if WheelyPower = on (i.e. when tile is frozen), change the colour slightly)
+      leds.setColorRGB(id,  lightI, (WP *(lightI/8)), 0); light slightly different
+      break;
+    case 2: //blue team
+      leds.setColorRGB(id,  0, (WP *(lightI/4)), lightI);
+      break;
+    case 0: //neutral team (off)
+      leds.setColorRGB(id, 0, 0, 0);
+      break;
+  }
+}
+````
+In a similar way, we need to update the ledRing also. These functions are not combined because it contains two `for loops`. This would have made the system slower.
+```
+void updateRing(int team, uint32_t lightI, boolean WP) { 
+  for (int i = 0; i < PIXEL_COUNT; i++) { // For each pixel in strip...
+    switch (team) {
+      case 1: //red
+        strip.setPixelColor(i, strip.Color(lightI,   (WP *(lightI/8)), 0)); 
+        break;
+      case 2: //blue
+        strip.setPixelColor(i, strip.Color(0,   (WP *(lightI/4)),   lightI)); 
+        break;
+      case 0: //neutral
+        strip.setPixelColor(i, (0, 0, 0));
+        break;
+    }
+    strip.show();  //strip needs to be updated in order to show changes
+  }
+}
+````
+...And we want to play around with the brightness of the led to create a smooth blinking effect. This brightness is a function of how long the led has been 'blocked'. (see `void checkCooldown(int id) `) and it returns the brightness.
+```
+float calculateBrightness(int isteps, int icooldown, boolean WP) { 
+  //converts TimeAfterClick to a Brichtness function
+  int a = isteps % (5 + WP * 5); //make it blink slower when Tile is Frozen (if WP=true)
+  int b = map(a, 0, 20, 0, 255); //brightness should be between 0-255
+  return b;
+}
+````
+Finally, we also want to be able to restart the game! This is pretty straightforward code: 
+```
+void restartGame() {
+  for (uint8_t id = 0; id < NUM_TILES; id++) { //in this case, every team or power is reset to default
+    INFOS[id].tileTeam = 0;
+    INFOS[id].cooldown = generalCooldown;
+    INFOS[id].timeAfterClick = generalCooldown;
+    INFOS[id].wheelyPower = false;
+  }
+  Serial.println("Full Game restart");
+}
+````
 
 
