@@ -1,4 +1,4 @@
-In this part of the Plug and Play testcode we explain in more detail how our tile can recognize if its pressed by a wheelchair or a regular foot. This way we can put the tile in a special modus state when it recognizes it is pressed by a wheelchair. In the image below you can see which parts of our prototype we tackle [here](https://github.com/TjitskeFranx/Wheely5/blob/master/PlugAndPlay/HC-05_testcode.ino):
+In this part of the Plug and Play testcode we explain in more detail how our tile can recognize if its pressed by a wheelchair or a regular foot. This way we can put the tile in a special modus state when it recognizes it is pressed by a wheelchair. In the image below you can see which parts of our prototype we tackle here:
 
 ![](https://github.com/TjitskeFranx/Wheely5/blob/master/Explenation%20Project/Bluetooth%20module/Architecture_bluetooth-05.jpg)
 
@@ -16,7 +16,7 @@ In this part of the Plug and Play testcode we explain in more detail how our til
 
 ## The code
 
-The following steps describe how you can setup a wheelchair recognition function when the tile is pressed. The full code you can find over here.
+The following steps describe how you can setup a wheelchair recognition function when the tile is pressed. The full code you can find over [here](https://github.com/TjitskeFranx/Wheely5/blob/master/PlugAndPlay/HC-05_testcode.ino).
 
 ### Step 1: Create a second serial port for the hc-05 chip
 Since the hc-05 module contains a chip with its own functions, we need to create an extra serial port for the hc-05 called `BTserial` in order to communicate the code from the Arduino to the hc-05 and the other way around. For this you need to install the SoftwareSerial library and paste the following lines on top of your code:
