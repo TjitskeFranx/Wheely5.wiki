@@ -1,5 +1,3 @@
-# Building a beacon wheelchair recognition circuit with the HC-05 Bluetooth module and Arduino
-
 In this part of the Plug and Play testcode we explain in more detail how our tile can recognize if its pressed by a wheelchair or a regular foot. This way we can put the tile in a special modus state when it recognizes it is pressed by a wheelchair. In the image below you can see which parts of our prototype we tackle here:
 
 ![](https://github.com/TjitskeFranx/Wheely5/blob/master/Explenation%20Project/Bluetooth%20module/Architecture_bluetooth-05.jpg)
