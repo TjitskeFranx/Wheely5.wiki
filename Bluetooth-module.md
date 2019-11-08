@@ -70,24 +70,83 @@ void setupBTSerial() {
 }
 ```
 
-### Create continuous communication between BTserial and Serial port
+### Step 3: Create continuous communication between BTserial and Serial port
 Within the `void loop ()` paste the following code:
+```
+void loop (){
+   if (Serial.available()){ //if arduino send something > send to BT
+      BTchar = Serial.read();
+      BTserial.write(BTchar);
+   }
 
-`void loop (){`
-   `if (Serial.available()){ //if arduino send something > send to BT
+   if (BTserial.available()) { //if BT send soemthing > send to Arduino
+      BTchar = BTserial.read();
+      Serial.write(BTchar);
+}
+```
+### Step 4: Test AT+INQ command through Serial Monitor
 
-      `BTchar = Serial.read();`
 
-      `BTserial.write(BTchar);`
+### Step 5: Link AT+INQ command with push button
 
-   `}`
+```
+  // -- Code for assembling found strings of found MAC addresses---
+    if (BTchar == '\n' || BTchar == '+')
+    {
+      foundDeviceString = ""; //resets?
+    }
+    if (BTchar != '\n' ) {
+      foundDeviceString = foundDeviceString + BTchar;
+    }
+```
 
-   `if (BTserial.available())` //if BT send soemthing > send to Arduino
+```  
+    //--- end string at 31because then its done
+    if (foundDeviceString.length() == 31) {
+      Serial.println(foundDeviceString);
+  
+      //WHEN RECOGNIZE
+      if (foundDeviceString.startsWith("+INQ:64B0:A6:A09F78")) //when we recognize
+      {
+        Serial.println("FOUND WHEELY");
+        signalStrenghtHex = foundDeviceString.substring(27); //starts at 27, reads last 4 characters which are signalstrengs
+        signalStrenght = getSignalStrenght(signalStrenghtHex); //Converting the hexidecimals representing RSSI to decimals
+        Serial.println(signalStrenght); //Printing RSSI as decimals, used for tweaking acceptable RSSI for signaling wheelchair
+  
+        if (signalStrenght >= 0) {
+          Serial.println("STRONG ENOUGH");
+          Serial.println("SUCCES");
+          INFOS[RingId].cooldown=300;   //Access code using wheelchair super power 'freeze'
+          INFOS[RingId].wheelyPower=true; //Change color tile
+          BTCheck=false;
+        }
+        else {
+          Serial.println("---> FAIL"); //Wheelchair beacon was detected by hc-05, however the signal strength was not strong enough
+        }
+      }
 
-   `{`
+      else {
+        Serial.println("NO wheely"); //Wheelchair beacon was not detected at all
+      }
+    }
+  }
+```
 
-      `BTchar = BTserial.read();`
+Underneath the code you paste the following code within `int getSignalStrenght(String address)` for converting the hexadecimal to decimals for determining the signal strength of the Bluetooth beacon on the detected wheelchair.
 
-      `Serial.write(BTchar);`
+```
+int getSignalStrenght(String adress) {
+  unsigned int strenght = 0;
+  int nextInt; //?
 
-`}`
+  for (int i = 0; i < adress.length(); i++) { //magic
+    nextInt = int(adress.charAt(i));
+    if (nextInt >= 48 && nextInt <= 57) nextInt = map(nextInt, 48, 57, 0, 9);
+    if (nextInt >= 65 && nextInt <= 70) nextInt = map(nextInt, 65, 70, 10, 15);
+    if (nextInt >= 97 && nextInt <= 102) nextInt = map(nextInt, 97, 102, 10, 15);
+    nextInt = constrain(nextInt, 0, 15);
+    strenght = (strenght * 16) + nextInt;
+  }
+  return strenght + 50; //+50 could be changed to another number, for tweaking the accepted RSSI strength
+}
+```
