@@ -1,4 +1,5 @@
-- Total overview
+Within this project we were able to create a prototype of the tile which was able to automatically change color of team when pressed, and has automatic wheelchair beacon recognition. Also we build a playground scale model with four extra pressable tiles so people could change the score of the game. The plan was to connect the score to a web interface, but unfortunately the JSON part didn't want to run on our Raspberry Pi. Therefore we created an demo user interface which demonstrates how the score in will be presented on a device which changes randomly. 
+
 ![](https://github.com/TjitskeFranx/Wheely5/blob/master/Explenation%20Project/Architecture-downsized%20cables%20to%20cloud.jpg)
 
 
@@ -13,4 +14,8 @@ Put this code on the Arduino. This contains to functionalities:
 ### Step 2: Set up Raspberry Pi
 Put server code and run 
 
-##Reccommendations
+
+## Demonstration of the working prototype
+
+
+## Reccommendations
