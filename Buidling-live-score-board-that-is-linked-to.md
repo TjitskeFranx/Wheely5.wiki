@@ -6,8 +6,9 @@ This part discusses the web application and its communication with the hardware 
 
 ### What it does
 This part should visualise the score between the two competing teams.
+
 ![](https://github.com/TjitskeFranx/Wheely5/blob/master/Explenation%20Project/score-screen-final.jpg)
-//show picture
+
 
 # The code
 ## The Server (python)
