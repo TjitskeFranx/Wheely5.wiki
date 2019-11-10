@@ -1,8 +1,15 @@
 This bit describes the hardware and software for the `small-scale playground` part as explained in '[how to build the prototype](https://github.com/TjitskeFranx/Wheely5/wiki/How-to-build-the-prototype)'. It describes how to code the 'LED's & buttons as miniature-tiles' system that can be linked to the '[Bluetooth detection code ](https://github.com/TjitskeFranx/Wheely5/wiki/Building-a-beacon-wheelchair-recognition-circuit-with-the-HC-05-Bluetooth-module-and-Arduino)' and to the real sized tile that is essentially just another 'button within the small-scale playground part (see hardware flow underneath). 
+![](https://github.com/TjitskeFranx/Wheely5/blob/master/Explenation%20Project/Architecture-hardware-part.jpg)
 
 ## What it does
 You should be able to click all miniature-tiles (`led's` with `buttons` underneath) on a map of a playground to steal it from one team to another. The tile should thus go from `red` to `blue` or vice versa. When the team colour changed, it should be temporarily `blocked`: `blink` for a bit, indicating you cannot steal it back straight away. 
 There should also be one `'real-sized tile'` that is linked to one tile on the `'small scale playground'`. If a wheelchair drives over this tile, the led should be `frozen` (i.e. changing team with slightly different colour and being `blocked` for a longer amount of time). 
+
+small scale playground:
+![](https://github.com/TjitskeFranx/Wheely5/blob/master/Explenation%20Project/playground%20overview.jpg)
+
+real-size tile:
+![](https://github.com/TjitskeFranx/Wheely5/blob/master/Explenation%20Project/real%20size%20tile.jpg)
 
 ## Hardware
 ### What you will need
