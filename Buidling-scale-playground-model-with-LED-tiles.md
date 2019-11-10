@@ -5,17 +5,17 @@ You should be able to click all miniature-tiles (`led's` with `buttons` undernea
 There should also be one `'real-sized tile'` that is linked to one tile on the `'small scale playground'`. If a wheelchair drives over this tile, the led should be `frozen` (i.e. changing team with slightly different colour and being `blocked` for a longer amount of time). 
 
 ## Hardware
-# What you will need
+### What you will need
 * Grove system chainable RGB's LED's x 5
 * Grove system push buttons x 5
 * Adafruit neopixel ledRing x 1
 * Grove connector cables X 10
 
-# Circuit
+### Circuit
 ![](https://github.com/TjitskeFranx/Wheely5/blob/master/Explenation%20Project/LEDoverview.jpg)
 
 ## The code:
-# initializing:
+### initializing:
 First, we need to include the right libraries for this code.
 ```
 #include <Adafruit_NeoPixel.h> //Library to use the ledRing
@@ -100,7 +100,7 @@ void setup() {
   Serial.println("setup(): ready");
 }
 ````
-# The loop
+### The loop
 In short, this is what the program should continuously do. These functions will be explained in more detail later. In short, for every Tile, the system will always check if the buttons are pressed and if they are 'ready to be pressed' (`checkCooldown(id)`). With more processing heavy functions, it only checks or every 2 steps otherwise the system becomes to slow and the buttons will not detect presses anymore.
 
 ```
@@ -119,7 +119,7 @@ void loop() {
     }
 } //end of loop
 ````
-# If a button is pressed! 
+### If a button is pressed! 
 When a button is pressed, the system checks if the `cooldown` is over (if the button is not blocked anymore). Then it will check what team the tile belonged to before, will change its color accordingly, and will update the score of red & blue. When the button of the 'real-size' tile is pressed by someone in a wheelchair, the tile will be ''frozen''. (blocked for longer and with a different colour).
 
 ```
@@ -169,7 +169,7 @@ void handleEvent(AceButton* button, uint8_t eventType, uint8_t buttonState) {
   }
 }
 ````
-# other functions, explained briefly:
+### other functions, explained briefly:
 This is the function for blocking/unblocking the buttons
 ````
 void checkCooldown(int id) { //handles cooldown system
