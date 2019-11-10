@@ -1,4 +1,3 @@
-# Building a scale playground model with LED-tiles
 This bit describes the hardware and software for the `small-scale playground` part as explained in '[how to build the prototype](https://github.com/TjitskeFranx/Wheely5/wiki/How-to-build-the-prototype)'. It describes how to code the 'LED's & buttons as miniature-tiles' system that can be linked to the '[Bluetooth detection code ](https://github.com/TjitskeFranx/Wheely5/wiki/Building-a-beacon-wheelchair-recognition-circuit-with-the-HC-05-Bluetooth-module-and-Arduino)' and to the real sized tile that is essentially just another 'button within the small-scale playground part (see hardware flow underneath). 
 
 ## What it does
